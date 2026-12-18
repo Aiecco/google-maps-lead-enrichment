@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Identify a restaurant’s booking platform from its website | Aiecco</title>
+<meta name="description" content="Check reservation links for Tock, Resy, OpenTable and other providers. See how to distinguish a vendor link from a working reservation in a 500-listing study.">
+<link rel="canonical" href="https://aiecco.github.io/google-maps-lead-enrichment/guides/restaurant-booking-platforms/">
+<meta property="og:url" content="https://aiecco.github.io/google-maps-lead-enrichment/guides/restaurant-booking-platforms/"><meta property="og:type" content="article">
+<meta property="og:title" content="Identify a restaurant’s booking platform from its website"><meta property="og:description" content="Check reservation links for Tock, Resy, OpenTable and other providers. See how to distinguish a vendor link from a working reservation in a 500-listing study.">
+<link rel="stylesheet" href="../guide.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Identify a restaurant’s booking platform from its website","description":"Check reservation links for Tock, Resy, OpenTable and other providers. See how to distinguish a vendor link from a working reservation in a 500-listing study.","mainEntityOfPage":"https://aiecco.github.io/google-maps-lead-enrichment/guides/restaurant-booking-platforms/","author":{"@type":"Organization","name":"Aiecco","url":"https://aiecco.github.io/google-maps-lead-enrichment/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Aiecco guides","item":"https://aiecco.github.io/google-maps-lead-enrichment/#guides"},{"@type":"ListItem","position":2,"name":"Identify a restaurant’s booking platform from its website","item":"https://aiecco.github.io/google-maps-lead-enrichment/guides/restaurant-booking-platforms/"}]}</script>
+</head><body>
+<header><a class="brand" href="../../"><svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 372 372" role="img" aria-labelledby="title description">
+  <title id="title">Map crawler</title>
+  <desc id="description">A white spider holding a red map pin on a midnight navy square.</desc>
+  <rect width="372" height="372" rx="76" fill="#0F2038"/>
+  <g fill="none" stroke="#FFFFFF" stroke-width="23" stroke-linecap="round">
+    <path d="M143 160 C97 127 66 128 45 168 M229 160 C275 127 306 128 327 168"/>
+    <path d="M129 196 C93 176 64 189 52 226 M243 196 C279 176 308 189 320 226"/>
+    <path d="M126 229 C96 224 80 245 77 284 M246 229 C276 224 292 245 295 284"/>
+  </g>
+  <circle cx="186" cy="102" r="70" fill="#FFFFFF"/>
+  <g fill="#0F2038">
+    <rect x="153" y="80" width="22" height="40" rx="11"/>
+    <rect x="197" y="80" width="22" height="40" rx="11"/>
+  </g>
+  <path fill="#FF271F" d="M186 146 A74 74 0 0 0 112 220 C112 255 148 295 182 340 Q186 346 190 340 C224 295 260 255 260 220 A74 74 0 0 0 186 146Z"/>
+  <circle cx="186" cy="224" r="33" fill="#FFFFFF"/>
+</svg> Aiecco</a><div class="row"><a href="../../#guides">All guides</a><a href="../../#demo">Free demo</a><a href="https://github.com/Aiecco/google-maps-lead-enrichment">GitHub ↗</a></div></header>
+<main><div class="hero"><div><div class="label">Restaurant research</div><h1>Identify a restaurant’s booking platform from its website</h1><p>A restaurant’s “Reserve” button may lead to a booking service, a hotel concierge or another venue. The destination and the page that linked to it both matter.</p></div><div class="metric"><b>183 / 500</b>restaurant listings with website evidence of a named booking provider</div></div>
+<div class="layout"><nav aria-label="On this page"><div class="label">On this page</div><a href="#step-1">Follow a reservation link</a>
+<a href="#step-2">Check the venue before labeling it</a>
+<a href="#step-3">What 500 restaurant listings showed</a></nav>
+<article><h2 id="step-1">Follow a reservation link</h2>
+ <p>In the <a href="../../#demo">saved demo</a>, open the Canlis row. Its reservation page pointed to <code>exploretock.com/canlis/</code>. The detector recorded Tock in <code>booking</code> and <code>linkOnly</code>. That supports the statement “the page linked to Tock.” Availability still needs checking.</p>
+ <p>To reproduce the lookup on the current site, paste this input into the <a href="https://apify.com/aiecco/website-technology-detector">Actor</a>. A live check can use credits and the result may change.</p>
+ <pre><code>{
+  &quot;urls&quot;: [
+    &quot;https://canlis.com/reservations&quot;
+  ],
+  &quot;watch&quot;: [
+    &quot;Tock&quot;,
+    &quot;OpenTable&quot;,
+    &quot;Resy&quot;,
+    &quot;SevenRooms&quot;
+  ],
+  &quot;maxPages&quot;: 4
+}</code></pre>
+ <p>The watchlist highlights four names. The detector still checks all 40 supported booking technologies. Use <strong>Business details</strong> to review <code>bookingLinks</code>, then <strong>Match evidence</strong> to find the source page. Keep <code>listingReservationProviders</code> separate if you imported a Maps record.</p>
+ <h2 id="step-2">Check the venue before labeling it</h2>
+ <ol><li>Compare the reservation destination with the venue name and branch. A hotel may link to its spa and restaurant from the same page.</li><li>Check for a specific booking destination. A vendor’s homepage is weak evidence.</li><li>Keep unknowns separate. A missing match can reflect an unsupported service, language or a page the scanner could not read.</li></ol>
+ <h2 id="step-3">What 500 restaurant listings showed</h2>
+ <p>We sampled 100 listings per country from a <a href="https://github.com/ngshiheng/michelin-my-maps">public compilation of Michelin Guide venues</a>. The local test checked up to four pages per website. Each number below counts listings, including unsuccessful checks in the denominator.</p>
+ <div class="scroll"><table><thead><tr><th scope="col">Country</th><th scope="col">Listings</th><th scope="col">Email</th><th scope="col">Provider</th><th scope="col">Both</th></tr></thead><tbody><tr><td>United States</td><td>100</td><td>68</td><td>64</td><td>50</td></tr><tr><td>United Kingdom</td><td>100</td><td>85</td><td>58</td><td>54</td></tr><tr><td>Canada</td><td>100</td><td>80</td><td>54</td><td>48</td></tr><tr><td>France</td><td>100</td><td>66</td><td>2</td><td>1</td></tr><tr><td>Italy</td><td>100</td><td>81</td><td>5</td><td>5</td></tr><tr><td>All</td><td>500</td><td>380</td><td>183</td><td>158</td></tr></tbody></table></div>
+ <p>Of 183 listings with provider evidence, <strong>132 had links alone</strong> for every matched provider. Of all 500 listings, 10 had no website and 23 checks failed or were invalid. The 467 checked listings include 22 partial checks.</p>
+ <p>The results describe what this scanner detected in this sample. Differences between countries may reflect language and vendor coverage. They cannot establish a provider’s market share.</p>
+ <details><summary>How we selected the sample</summary><p>We sorted eligible directory URLs by the SHA-256 hash of <code>aiecco-restaurants-500-v1|</code> followed by the URL and took 100 per country. We excluded repeated directory URLs, repeated name and address pairs, duplicate website hosts and hosts from the earlier Maps comparison. We retained missing websites. Email and provider findings each required a source page.</p></details>
+ <p>For a separate comparison against saved Compass results, see the <a href="../../#proof">75-business sample</a>. In that test, combining listing and website evidence raised the number of named providers from 19 to 36 businesses.</p><div class="row"><a class="action" href="../../#demo">Try the sample data →</a><a href="https://apify.com/aiecco/website-technology-detector">Aiecco on Apify ↗</a></div></article></div>
+<section class="end"><div class="label">More guides</div><div class="related"><a href="../google-maps-business-emails/">Find business emails from a Google Maps export →</a><a href="../n8n-google-maps-to-google-sheets/">Take Google Maps leads into Google Sheets with n8n →</a></div></section>
+</main><footer><span>Aiecco · Google Maps lead enrichment</span><a href="https://github.com/Aiecco/google-maps-lead-enrichment/issues">Report an issue ↗</a></footer></body></html>

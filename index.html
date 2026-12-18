@@ -19,7 +19,7 @@ section{margin-bottom:26px;background:white;border-radius:20px;padding:32px;bord
 h1,h2,h3,p{margin:0}h1{font-size:clamp(34px,4vw,51px);line-height:1.04;letter-spacing:-1.9px;margin:17px 0}
 h2{font-size:27px;line-height:1.2;letter-spacing:-.8px;margin:7px 0}h3{font-size:19px;line-height:1.25;letter-spacing:-.25px}
 p{color:var(--muted);max-width:78ch}.hero p{color:#d8e0ee}.hero .cta{margin-top:24px}
-button,.btn{border:1px solid #cdd7e3;cursor:pointer;background:white;color:var(--dark);font:600 14px/1.3 inherit;font-family:inherit;font-weight:600;font-size:14px;line-height:1.3;display:inline-flex;align-items:center;justify-content:center;padding:11px 16px;border-radius:9px;text-decoration:none}
+button,.btn{border:1px solid #cdd7e3;cursor:pointer;background:white;color:var(--dark);font-family:inherit;font-weight:600;font-size:14px;line-height:1.3;display:inline-flex;align-items:center;justify-content:center;padding:11px 16px;border-radius:9px;text-decoration:none}
 button:hover,.btn:hover{background:#edf4fa;text-decoration:none}button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #2886fd;outline-offset:3px}
 .cta{background:#99f2da;color:#112843;border-color:transparent}.cta:hover{background:#c9f9e9}.solid{background:#142d4e;color:#fff;border-color:transparent}.solid:hover{background:#284975}
 .chart{background:#1b324f;border-radius:14px;padding:24px 26px}.legend{display:flex;gap:15px;flex-wrap:wrap;color:#e3ebf5;font-size:13px}
@@ -40,7 +40,10 @@ details{margin-top:16px}summary{cursor:pointer;font-weight:600}details p{font-si
 ol{padding-left:22px;font-size:15px;color:var(--muted)}li{margin:8px 0}code{background:#eef1f7;color:#152743;padding:2px 4px;border-radius:4px;font-size:13px}
 footer{padding-top:4px;padding-bottom:30px;font-size:13px;color:var(--muted)}[hidden]{display:none!important}
 @media(max-width:850px){.hero,.cards{grid-template-columns:1fr}.hero{gap:25px}main,header,footer{padding-left:16px;padding-right:16px}section,.hero{padding:22px}nav{gap:13px}header{padding-top:16px;padding-bottom:16px}.chart{padding:18px}.tools{gap:15px}.tools button{font-size:13px}.row{align-items:flex-start}.actions{gap:8px}.btn,button{padding:10px 12px}}
-</style></head>
+</style><!-- page-metadata -->
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage","url":"https://aiecco.github.io/google-maps-lead-enrichment/","name":"Google Maps lead enrichment","hasPart":[{"@type":"Article","url":"https://aiecco.github.io/google-maps-lead-enrichment/guides/google-maps-business-emails/","headline":"Find business emails from a Google Maps export"},{"@type":"Article","url":"https://aiecco.github.io/google-maps-lead-enrichment/guides/restaurant-booking-platforms/","headline":"Identify a restaurant’s booking platform from its website"},{"@type":"Article","url":"https://aiecco.github.io/google-maps-lead-enrichment/guides/n8n-google-maps-to-google-sheets/","headline":"Take Google Maps leads into Google Sheets with n8n"}]}</script>
+<!-- /page-metadata -->
+</head>
 <body><header><b><svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 372 372" role="img" aria-labelledby="title description">
   <title id="title">Map crawler</title>
   <desc id="description">A white spider holding a red map pin on a midnight navy square.</desc>
@@ -58,7 +61,7 @@ footer{padding-top:4px;padding-bottom:30px;font-size:13px;color:var(--muted)}[hi
   <path fill="#FF271F" d="M186 146 A74 74 0 0 0 112 220 C112 255 148 295 182 340 Q186 346 190 340 C224 295 260 255 260 220 A74 74 0 0 0 186 146Z"/>
   <circle cx="186" cy="224" r="33" fill="#FFFFFF"/>
 </svg>
- Aiecco</b><nav><a href="#demo">Try the demo</a><a href="#flows">n8n templates</a><a href="https://github.com/Aiecco/google-maps-lead-enrichment" target="_blank" rel="noopener noreferrer">GitHub ↗</a></nav></header>
+ Aiecco</b><nav><a href="#guides">Guides</a><a href="#demo">Try the demo</a><a href="#flows">n8n templates</a><a href="https://github.com/Aiecco/google-maps-lead-enrichment" target="_blank" rel="noopener noreferrer">GitHub ↗</a></nav></header>
 <main><section class="hero"><div><div class="label">Google Maps lead enrichment</div>
 <h1>What did your Maps export miss?</h1>
 <p>Find public email addresses and booking platforms on business websites. Compare them with your listings, then take the source links to your spreadsheet.</p>
@@ -89,6 +92,11 @@ footer{padding-top:4px;padding-bottom:30px;font-size:13px;color:var(--muted)}[hi
 <li>Review <a href="https://apify.com/aiecco/website-technology-detector/pricing" target="_blank" rel="noopener noreferrer">Aiecco pricing</a> and <a href="https://apify.com/compass/crawler-google-places/pricing" target="_blank" rel="noopener noreferrer">Compass pricing</a> before replacing <code>OFF</code> with <code>RUN LIVE</code>. Start manually once and reset to <code>OFF</code>. If a call times out, inspect Apify runs before retrying.</li>
 </ol><button id="headers">Download headers ↓</button></details>
 </section>
+<!-- guide-collection -->
+<section id="guides"><div class="label">Field guides</div><h2>Work with your own export</h2><div class="cards"><div class="card"><span class="label">Contact research</span><h3><a href="guides/google-maps-business-emails/">Find business emails from a Google Maps export →</a></h3><p>Follow an email from a website to a spreadsheet and check which branch it belongs to.</p></div>
+<div class="card"><span class="label">Restaurant research</span><h3><a href="guides/restaurant-booking-platforms/">Identify a restaurant’s booking platform from its website →</a></h3><p>Trace a reservation link to its provider and see where a website check can mislead you.</p></div>
+<div class="card"><span class="label">Workflow tutorial</span><h3><a href="guides/n8n-google-maps-to-google-sheets/">Take Google Maps leads into Google Sheets with n8n →</a></h3><p>Import a free workflow, verify four sample rows and choose whether to enable live calls.</p></div></div></section>
+<!-- /guide-collection -->
 <section id="proof"><div class="row"><div><div class="label">Field test · Version 0.5.1</div><h2>All 75 listings, including failures</h2></div><button id="evidence">Get anonymized data ↓</button></div>
 <p class="small">Boston, Chicago, Edinburgh and Portland. Of 75 businesses, 20 had no website and five checks failed. The remaining 50 include three partial checks.</p>
 <div id="summary" class="scroll"></div>

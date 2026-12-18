@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Take Google Maps leads into Google Sheets with n8n | Aiecco</title>
+<meta name="description" content="Download three n8n workflows. Preview saved results with no API calls, then optionally connect Compass and Aiecco to a Google Sheets review tab.">
+<link rel="canonical" href="https://aiecco.github.io/google-maps-lead-enrichment/guides/n8n-google-maps-to-google-sheets/">
+<meta property="og:url" content="https://aiecco.github.io/google-maps-lead-enrichment/guides/n8n-google-maps-to-google-sheets/"><meta property="og:type" content="article">
+<meta property="og:title" content="Take Google Maps leads into Google Sheets with n8n"><meta property="og:description" content="Download three n8n workflows. Preview saved results with no API calls, then optionally connect Compass and Aiecco to a Google Sheets review tab.">
+<link rel="stylesheet" href="../guide.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Take Google Maps leads into Google Sheets with n8n","description":"Download three n8n workflows. Preview saved results with no API calls, then optionally connect Compass and Aiecco to a Google Sheets review tab.","mainEntityOfPage":"https://aiecco.github.io/google-maps-lead-enrichment/guides/n8n-google-maps-to-google-sheets/","author":{"@type":"Organization","name":"Aiecco","url":"https://aiecco.github.io/google-maps-lead-enrichment/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Aiecco guides","item":"https://aiecco.github.io/google-maps-lead-enrichment/#guides"},{"@type":"ListItem","position":2,"name":"Take Google Maps leads into Google Sheets with n8n","item":"https://aiecco.github.io/google-maps-lead-enrichment/guides/n8n-google-maps-to-google-sheets/"}]}</script>
+</head><body>
+<header><a class="brand" href="../../"><svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 372 372" role="img" aria-labelledby="title description">
+  <title id="title">Map crawler</title>
+  <desc id="description">A white spider holding a red map pin on a midnight navy square.</desc>
+  <rect width="372" height="372" rx="76" fill="#0F2038"/>
+  <g fill="none" stroke="#FFFFFF" stroke-width="23" stroke-linecap="round">
+    <path d="M143 160 C97 127 66 128 45 168 M229 160 C275 127 306 128 327 168"/>
+    <path d="M129 196 C93 176 64 189 52 226 M243 196 C279 176 308 189 320 226"/>
+    <path d="M126 229 C96 224 80 245 77 284 M246 229 C276 224 292 245 295 284"/>
+  </g>
+  <circle cx="186" cy="102" r="70" fill="#FFFFFF"/>
+  <g fill="#0F2038">
+    <rect x="153" y="80" width="22" height="40" rx="11"/>
+    <rect x="197" y="80" width="22" height="40" rx="11"/>
+  </g>
+  <path fill="#FF271F" d="M186 146 A74 74 0 0 0 112 220 C112 255 148 295 182 340 Q186 346 190 340 C224 295 260 255 260 220 A74 74 0 0 0 186 146Z"/>
+  <circle cx="186" cy="224" r="33" fill="#FFFFFF"/>
+</svg> Aiecco</a><div class="row"><a href="../../#guides">All guides</a><a href="../../#demo">Free demo</a><a href="https://github.com/Aiecco/google-maps-lead-enrichment">GitHub ↗</a></div></header>
+<main><div class="hero"><div><div class="label">Workflow tutorial</div><h1>Take Google Maps leads into Google Sheets with n8n</h1><p>You can test the spreadsheet layout with four sample rows before entering a single credential. Use the other workflows only when you want fresh data.</p></div><div class="metric"><b>0</b>API calls in the offline preview workflow</div></div>
+<div class="layout"><nav aria-label="On this page"><div class="label">On this page</div><a href="#step-1">Pick the right starting point</a>
+<a href="#step-2">Test the mapping without a live call</a>
+<a href="#step-3">Connect a fresh spreadsheet</a>
+<a href="#step-4">Before enabling either paid workflow</a></nav>
+<article><h2 id="step-1">Pick the right starting point</h2>
+ <div class="file"><div><strong>01 · Preview a saved export</strong><p>Includes two example checks and two synthetic edge cases.</p></div><a download href="../../01-offline-preview.json">Download JSON ↓</a></div><div class="file"><div><strong>02 · Enrich existing places</strong><p>One Aiecco request for up to ten place records.</p></div><a download href="../../02-enrich-export.json">Download JSON ↓</a></div><div class="file"><div><strong>03 · Search a city and enrich</strong><p>Compass searches first. Aiecco checks the resulting websites.</p></div><a download href="../../03-compass-to-sheets.json">Download JSON ↓</a></div>
+ <h2 id="step-2">Test the mapping without a live call</h2>
+ <ol><li>Import workflow 01 using <a href="https://docs.n8n.io/workflows/export-import/">n8n’s import menu</a>. Run it manually and inspect <strong>Create review rows</strong>.</li><li>Expect four rows. WordPress.org and Canlis are marked checked. Example Café is skipped and Example Studio failed. Compare the output with <a download href="../../demo-results.csv">the reference CSV</a>. Contact details are fictional.</li><li>For your own data, replace the fixed text in <strong>Inputs → results</strong> with the complete Aiecco dataset as a JSON array. A hosted n8n instance processes that data on its servers. Use the <a href="../../#demo">browser demo</a> if files must stay local.</li></ol>
+ <h2 id="step-3">Connect a fresh spreadsheet</h2>
+ <p>For workflows 02 and 03, import <a href="../../sheet-headers.csv" download>the header row</a> into a blank tab named <strong>Leads</strong>. Select the Google credential and spreadsheet in the disabled Sheets node. Choose <strong>Append Row</strong> and <strong>Map Automatically</strong>. Enable it only when you want to write rows. Each repeat appends another copy.</p>
+ <p>Keep the place ID, original email and website email in separate columns. Filter by status before checking the source links. For detailed setup, see <a href="https://docs.n8n.io/integrations/builtin/app-nodes/n8n-nodes-base.googlesheets/sheet-operations/">n8n’s Sheets guide</a>.</p>
+ <h2 id="step-4">Before enabling either paid workflow</h2>
+ <p>In workflow 02, paste 1–10 place objects into <strong>Inputs → places</strong>. In 03, set the category, city and count. Configure Header Auth in each HTTP node with header <code>Authorization</code> and value <code>Bearer YOUR_APIFY_TOKEN</code> in the credential manager. Keep secrets out of workflow files.</p>
+ <p>Check <a href="https://apify.com/aiecco/website-technology-detector/pricing">Aiecco prices</a> and <a href="https://apify.com/compass/crawler-google-places/pricing">Compass prices</a>. The template requests separate per-run caps of $0.05 and $0.20 respectively. A successful upstream request can still incur charges if a later step fails.</p>
+ <p>Leave permission at <code>OFF</code> until you want to spend credits. Then set it to <code>RUN LIVE</code>, run the full workflow manually once and reset it to <code>OFF</code>. Check Apify run history before retrying a timeout. We tested the workflow logic with simulated API responses. Verify the live connection with a small batch.</p><div class="row"><a class="action" href="../../#demo">Try the sample data →</a><a href="https://apify.com/aiecco/website-technology-detector">Aiecco on Apify ↗</a></div></article></div>
+<section class="end"><div class="label">More guides</div><div class="related"><a href="../google-maps-business-emails/">Find business emails from a Google Maps export →</a><a href="../restaurant-booking-platforms/">Identify a restaurant’s booking platform from its website →</a></div></section>
+</main><footer><span>Aiecco · Google Maps lead enrichment</span><a href="https://github.com/Aiecco/google-maps-lead-enrichment/issues">Report an issue ↗</a></footer></body></html>

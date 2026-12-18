@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Find business emails from a Google Maps export | Aiecco</title>
+<meta name="description" content="Compare public business emails with a Google Maps export, check source pages and keep branches separate when several listings share a website.">
+<link rel="canonical" href="https://aiecco.github.io/google-maps-lead-enrichment/guides/google-maps-business-emails/">
+<meta property="og:url" content="https://aiecco.github.io/google-maps-lead-enrichment/guides/google-maps-business-emails/"><meta property="og:type" content="article">
+<meta property="og:title" content="Find business emails from a Google Maps export"><meta property="og:description" content="Compare public business emails with a Google Maps export, check source pages and keep branches separate when several listings share a website.">
+<link rel="stylesheet" href="../guide.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Find business emails from a Google Maps export","description":"Compare public business emails with a Google Maps export, check source pages and keep branches separate when several listings share a website.","mainEntityOfPage":"https://aiecco.github.io/google-maps-lead-enrichment/guides/google-maps-business-emails/","author":{"@type":"Organization","name":"Aiecco","url":"https://aiecco.github.io/google-maps-lead-enrichment/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Aiecco guides","item":"https://aiecco.github.io/google-maps-lead-enrichment/#guides"},{"@type":"ListItem","position":2,"name":"Find business emails from a Google Maps export","item":"https://aiecco.github.io/google-maps-lead-enrichment/guides/google-maps-business-emails/"}]}</script>
+</head><body>
+<header><a class="brand" href="../../"><svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 372 372" role="img" aria-labelledby="title description">
+  <title id="title">Map crawler</title>
+  <desc id="description">A white spider holding a red map pin on a midnight navy square.</desc>
+  <rect width="372" height="372" rx="76" fill="#0F2038"/>
+  <g fill="none" stroke="#FFFFFF" stroke-width="23" stroke-linecap="round">
+    <path d="M143 160 C97 127 66 128 45 168 M229 160 C275 127 306 128 327 168"/>
+    <path d="M129 196 C93 176 64 189 52 226 M243 196 C279 176 308 189 320 226"/>
+    <path d="M126 229 C96 224 80 245 77 284 M246 229 C276 224 292 245 295 284"/>
+  </g>
+  <circle cx="186" cy="102" r="70" fill="#FFFFFF"/>
+  <g fill="#0F2038">
+    <rect x="153" y="80" width="22" height="40" rx="11"/>
+    <rect x="197" y="80" width="22" height="40" rx="11"/>
+  </g>
+  <path fill="#FF271F" d="M186 146 A74 74 0 0 0 112 220 C112 255 148 295 182 340 Q186 346 190 340 C224 295 260 255 260 220 A74 74 0 0 0 186 146Z"/>
+  <circle cx="186" cy="224" r="33" fill="#FFFFFF"/>
+</svg> Aiecco</a><div class="row"><a href="../../#guides">All guides</a><a href="../../#demo">Free demo</a><a href="https://github.com/Aiecco/google-maps-lead-enrichment">GitHub ↗</a></div></header>
+<main><div class="hero"><div><div class="label">Contact research</div><h1>Find business emails from a Google Maps export</h1><p>Start with an export that includes the business name and website. A place ID makes it easier to join your results back to the right branch.</p></div><div class="metric"><b>+10</b>additional businesses with an email candidate in our 75-listing test</div></div>
+<div class="layout"><nav aria-label="On this page"><div class="label">On this page</div><a href="#step-1">Start with two rows</a>
+<a href="#step-2">Decide which contacts to keep</a>
+<a href="#step-3">How much did the second source add?</a></nav>
+<article><h2 id="step-1">Start with two rows</h2>
+ <p>Keep <code>title</code>, <code>placeId</code>, <code>website</code>, <code>address</code>, <code>phone</code> and any existing <code>emails</code>. If two branches share a domain, keep both records. A shared email alone is a poor reason to merge them.</p>
+ <p>Try <a href="../../#demo">Prepare input</a> in the demo. It converts a JSON array from <a href="https://apify.com/compass/crawler-google-places">Compass</a> into an input file locally. Check URLs after conversion because the demo strips query strings, which sometimes identify a particular branch.</p>
+ <p>For a live check, open the <a href="https://apify.com/aiecco/website-technology-detector">Aiecco Actor</a> and replace the JSON input with your file. Clear the prefilled URLs when using <code>places</code>. Here is an example with one restaurant and one fictional listing without a website.</p>
+ <pre><code>{
+  &quot;places&quot;: [
+    {
+      &quot;title&quot;: &quot;Canlis&quot;,
+      &quot;website&quot;: &quot;https://canlis.com/reservations&quot;
+    },
+    {
+      &quot;title&quot;: &quot;Example Café&quot;
+    }
+  ],
+  &quot;maxPages&quot;: 4,
+  &quot;verifyEmailDomains&quot;: true
+}</code></pre>
+ <p>Only the first row has a website to check. The second stays in the dataset as <code>skipped</code> with reason <code>no_website</code>. A successful website check can cost credits even when it finds no email. The Actor accepts up to 100 places per run.</p>
+ <h2 id="step-2">Decide which contacts to keep</h2>
+ <div class="scroll"><table><thead><tr><th scope="col">Result</th><th scope="col">What to check</th></tr></thead><tbody><tr><td>Website and listing agree</td><td>Open the source page and check the department and location.</td></tr><tr><td>Only the website has an email</td><td>Was the email field included in the original export?</td></tr><tr><td>Different addresses</td><td>Check whether one is a central inbox or a different branch.</td></tr><tr><td>No candidate</td><td>Check status, partial and pages before drawing a conclusion.</td></tr></tbody></table></div>
+ <p>Open <strong>Contact checks</strong> and inspect <code>preferredEmail</code> and <code>emailChecks</code>. Domain checks can establish that a mail server exists. They cannot establish that the inbox works. If no address is preferred, leave the decision open.</p>
+ <h2 id="step-3">How much did the second source add?</h2>
+ <p>In a development sample of 75 listings, Compass supplied email candidates for 36 businesses. Website checks supplied them for 43. The two sources overlapped on 33, bringing the combined count to <strong>46 businesses</strong>. Adding the two totals directly would double-count the overlap.</p>
+ <p>The sample covered Boston, Chicago, Edinburgh and Portland. It included 20 listings without a website and five failed checks. Three of the 50 checked listings were partial. These are counts of candidates, not verified addresses or a forecast for another list.</p>
+ <p><a href="../../benchmark-75.csv" download>Download the anonymized comparison</a> and sum the three Email columns. For a worked example with fictional contact details, open the <a href="../../demo-results.csv" download>sample spreadsheet</a>.</p><div class="row"><a class="action" href="../../#demo">Try the sample data →</a><a href="https://apify.com/aiecco/website-technology-detector">Aiecco on Apify ↗</a></div></article></div>
+<section class="end"><div class="label">More guides</div><div class="related"><a href="../restaurant-booking-platforms/">Identify a restaurant’s booking platform from its website →</a><a href="../n8n-google-maps-to-google-sheets/">Take Google Maps leads into Google Sheets with n8n →</a></div></section>
+</main><footer><span>Aiecco · Google Maps lead enrichment</span><a href="https://github.com/Aiecco/google-maps-lead-enrichment/issues">Report an issue ↗</a></footer></body></html>

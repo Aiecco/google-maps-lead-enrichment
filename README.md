@@ -13,6 +13,14 @@ Compare the public email addresses and booking platforms on a business website w
 
 This repository contains the client-side tools, examples and workflow templates. Fresh website checks run separately through the [Aiecco Actor](https://apify.com/aiecco/website-technology-detector). The live workflow logic was tested with simulated responses. Test a small batch before relying on your n8n and Sheets setup.
 
+<!-- guide-index -->
+## Practical guides
+
+- [Find business emails from a Google Maps export](https://aiecco.github.io/google-maps-lead-enrichment/guides/google-maps-business-emails/)
+- [Identify a restaurant’s booking platform from its website](https://aiecco.github.io/google-maps-lead-enrichment/guides/restaurant-booking-platforms/)
+- [Take Google Maps leads into Google Sheets with n8n](https://aiecco.github.io/google-maps-lead-enrichment/guides/n8n-google-maps-to-google-sheets/)
+
+<!-- /guide-index -->
 ## Try it offline
 
 Start with **index.html**. Open it in your browser and choose **Download CSV** to get four sample rows. Everything on that page runs locally until you follow an external link. It includes all three workflow downloads. No account is needed for the page.
