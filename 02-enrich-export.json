@@ -1,0 +1,214 @@
+{
+  "name": "Enrich saved Google Maps leads | Aiecco",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "1fab6e92-c5a4-4073-aedf-5fc1828ab5f2",
+      "name": "Run manually",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2c639b37-92f3-455f-9b6f-f173ba41bf10",
+              "name": "permission",
+              "type": "string",
+              "value": "OFF"
+            },
+            {
+              "id": "f714faa8-16a1-4ae2-b5ed-70eae00575aa",
+              "name": "places",
+              "type": "string",
+              "value": "[]"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "51bb0559-32d0-49e2-a773-9111df0b6aa6",
+      "name": "Inputs",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        245,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "function prepare(places,limit=100){\n  if(!Array.isArray(places)||!places.length||places.length>limit)throw Error('Use 1–'+limit+' listings per batch. Split larger lists first.');\n  const keys='title website placeId city address phone categoryName postalCode countryCode totalScore reviewsCount emails phones openingHours bookingLinks tableReservationLinks servicesLink tableReservationProviders restaurantData orderOnline instagrams facebooks tiktoks youtubes linkedIns twitters pinterests permanentlyClosed temporarilyClosed'.split(' ');\n  const clean=places.map((p,i)=>{\n    if(!p||typeof p!=='object'||Array.isArray(p)||p.status==='checked'||(!p.title&&!p.placeId&&!p.website)|| (p.website!=null&&typeof p.website!=='string')) throw Error('Check listing '+(i+1)+'. Use a Maps export with title, placeId or website.');\n    if(p.website){\n      const website=p.website.trim().split(/[?#]/)[0];\n      if(/@|\\s|^\\/|^(?!https?:\\/\\/)[a-z]+:/i.test(website)) throw Error('Use a plain public website without credentials in row '+(i+1)+'.');\n      p={...p,website};\n    }\n    return Object.fromEntries(keys.filter(k=>p[k]!=null).map(k=>[k,p[k]]));\n  });\n  if(!clean.some(p=>p.website?.trim()))throw Error('No websites to check. Keep the website field in your Maps export.');\n  return {places:clean,watch:['OpenTable','Resy','Tock','WordPress','Meta Pixel'],maxPages:4,renderMode:'sparse',discoverSources:false,siteTimeoutSecs:25,concurrency:4};\n}\nconst cfg=$input.first().json;\nif(cfg.permission!=='RUN LIVE')throw Error('Live access is off. Review costs and set permission to RUN LIVE only if you intend to use Apify credits.');\nconst rows=JSON.parse(cfg.places);\nreturn [{json:prepare(rows,10)}];"
+      },
+      "id": "5aa446f1-b322-4c04-a293-61d064830676",
+      "name": "Check permission and prepare",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        490,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/actors/aiecco~website-technology-detector/run-sync-get-dataset-items?format=json&maxTotalChargeUsd=0.05",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ $json }}",
+        "options": {
+          "timeout": 315000
+        }
+      },
+      "id": "ee12d595-a33e-400d-9daf-7bc3c7f110a9",
+      "name": "Enrich with Aiecco",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        735,
+        260
+      ],
+      "retryOnFail": false,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "function convert(rows){\n  if (!Array.isArray(rows) || !rows.length) throw Error('Choose a nonempty JSON array from the enrichment Actor’s full dataset export.');\n  const list=a=>Array.isArray(a)?a.filter(v=>typeof v==='string' && v.trim()).map(v=>v.trim()):[];\n  const join=a=>[...new Set(list(a))].join(' | ');\n  const plain=v=>typeof v==='string'?v:'';\n  const safe=v=>{\n    const s=String(v??'').replace(/[\\u0000-\\u001f\\u007f]/g,' ').trim();\n    return (/^[\\s\\uFEFF]*[=+\\-@＝＋－＠]/.test(s)?\"'\":\"\")+s.slice(0,32000);\n  };\n  return rows.map((r,i)=>{\n    if(!['checked','skipped','failed','invalid'].includes(r?.status) || (!('listingName' in r)&&!('inputRows' in r)&&!('technologies' in r)) || (r.status==='checked' && !Array.isArray(r.emails)))\n      throw Error('Row '+(i+1)+' needs the full enrichment output. For raw Maps listings, choose Prepare input.');\n    const checked=r.status==='checked', mails=checked?list(r.emails):[], imported=list(r.listingEmails);\n    const sites=checked?plain(r.booking):'';\n    const bookings=Array.isArray(r.bookingEvidence)?r.bookingEvidence:[];\n    const fromMaps=bookings.filter(b=>list(b?.sources).includes('listing')).map(b=>b.name);\n    const newProviders=checked?bookings.filter(b=>list(b?.sources).includes('website')&&!list(b?.sources).includes('listing')).map(b=>b.name):[];\n    const maps=!!(r.placeId||r.listingName||Array.isArray(r.listingEmails));\n    const extra=mails.filter(m=>!imported.some(t=>t.toLowerCase()===m.toLowerCase()));\n    const sources=Array.isArray(r.sources)?r.sources:[], tech=Array.isArray(r.evidence)?r.evidence:[];\n    const incomplete=r.partial||r.render?.status==='failed'||r.sparseHtml===true;\n    const state=checked && r.partial?'partial':r.status;\n    const record={\n      Business:plain(r.listingName)||list(r.businessNames)[0]||plain(r.title)||plain(r.url)||'Row '+(i+1),\n      Status:state,Website:plain(r.url),City:plain(r.listingCity),\n      'Review first':!checked?(plain(r.reason)||state):incomplete?'Check coverage':r.phoneMatch===false?'Check branch':maps&&extra.length?'Check additional email':sites?'Check booking link':'Review site',\n      'Website emails':join(mails),'Listing emails':join(imported),'Additional emails':maps?join(extra):'',\n      'Email source':checked?join(sources.filter(s=>s?.field==='emails').map(s=>s.source)): '',\n      'Website booking':sites,'Listing booking':join(fromMaps),'Additional booking':maps?join(newProviders):'',\n      'Booking links':checked?join(r.bookingLinks):'',\n      'Booking source':checked?join(tech.filter(t=>list(r.bookingCandidates).includes(t?.name)).flatMap(t=>(Array.isArray(t.signals)?t.signals:[]).map(p=>p?.source))):'',\n      'Website phones':checked?join(r.phones):'','Listing phone':plain(r.listingPhone),\n      'Technologies':checked?join(r.technologies):'','Link only':checked?plain(r.linkOnly):'',\n      'Notes':join([plain(r.review),plain(r.reason)]),'Place ID':plain(r.placeId),'Input rows':Array.isArray(r.inputRows)?r.inputRows.join(', '):String(i+1)\n    };\n    return Object.fromEntries(Object.entries(record).map(([k,v])=>[k,safe(v)]));\n  });\n}\nconst rows=$input.all().flatMap(({json:r})=>Array.isArray(r)?r:Array.isArray(r.data)?r.data:[r]);\nreturn convert(rows).map(json=>({json}));"
+      },
+      "id": "fe80c587-1921-4e6f-8773-8490e3e52833",
+      "name": "Create review rows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        980,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "sheet",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Leads"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "id": "94c7ef25-62dc-4974-95f0-b805e462fc9c",
+      "name": "Optional Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        1225,
+        260
+      ],
+      "disabled": true
+    },
+    {
+      "id": "316c42e1-e72a-4dbe-b0be-8f4bbcfde9f1",
+      "name": "Instructions",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -50,
+        -40
+      ],
+      "parameters": {
+        "content": "## 02   /   Live calls are blocked by default\nPaste a JSON array of 1–10 Compass rows into the **places** text in Inputs. Add Apify Header Auth to each HTTP node. Only set permission to **RUN LIVE** after reviewing charges. Sheets is optional and disabled. Reset permission to **OFF** after use.\n\n[Actor and pricing](https://apify.com/aiecco/website-technology-detector/pricing)",
+        "height": 245,
+        "width": 720,
+        "color": 5
+      }
+    }
+  ],
+  "connections": {
+    "Run manually": {
+      "main": [
+        [
+          {
+            "node": "Inputs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Inputs": {
+      "main": [
+        [
+          {
+            "node": "Check permission and prepare",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check permission and prepare": {
+      "main": [
+        [
+          {
+            "node": "Enrich with Aiecco",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enrich with Aiecco": {
+      "main": [
+        [
+          {
+            "node": "Create review rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create review rows": {
+      "main": [
+        [
+          {
+            "node": "Optional Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "tags": []
+}

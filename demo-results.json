@@ -1,0 +1,155 @@
+[
+  {
+    "status": "checked",
+    "partial": false,
+    "inputRows": [
+      1
+    ],
+    "url": "https://wordpress.org/",
+    "booking": "",
+    "bookingEvidence": [],
+    "bookingLinks": [],
+    "bookingCandidates": [],
+    "technologies": [
+      "WordPress",
+      "Google Tag Manager"
+    ],
+    "businessNames": [
+      "WordPress.org",
+      "WordPress"
+    ],
+    "phones": [],
+    "emails": [],
+    "linkOnly": "",
+    "review": "Verify business identity",
+    "evidence": [
+      {
+        "name": "WordPress",
+        "signals": [
+          {
+            "kind": "generator",
+            "marker": "WordPress",
+            "source": "https://wordpress.org/"
+          },
+          {
+            "kind": "resource",
+            "marker": "wp-content or wp-includes",
+            "source": "https://wordpress.org/"
+          }
+        ],
+        "linkOnly": false
+      },
+      {
+        "name": "Google Tag Manager",
+        "signals": [
+          {
+            "kind": "fallback",
+            "marker": "googletagmanager.com GTM id",
+            "source": "https://wordpress.org/"
+          },
+          {
+            "kind": "inline",
+            "marker": "container startup and script loader",
+            "source": "https://wordpress.org/"
+          }
+        ],
+        "linkOnly": false
+      }
+    ],
+    "listingName": "WordPress.org",
+    "listingEmails": [],
+    "sources": []
+  },
+  {
+    "status": "checked",
+    "partial": false,
+    "inputRows": [
+      2
+    ],
+    "url": "https://canlis.com/reservations",
+    "booking": "Tock",
+    "bookingEvidence": [
+      {
+        "name": "Tock",
+        "sources": [
+          "website"
+        ]
+      }
+    ],
+    "bookingLinks": [
+      "https://www.exploretock.com/canlis/"
+    ],
+    "bookingCandidates": [
+      "Tock"
+    ],
+    "technologies": [
+      "Google Tag Manager",
+      "Tock"
+    ],
+    "businessNames": [
+      "Canlis"
+    ],
+    "phones": [
+      "+12065550142"
+    ],
+    "emails": [
+      "reservations@example.org"
+    ],
+    "linkOnly": "Tock",
+    "review": "Booking link only",
+    "evidence": [
+      {
+        "name": "Google Tag Manager",
+        "signals": [
+          {
+            "kind": "resource",
+            "marker": "googletagmanager.com GTM id",
+            "source": "https://canlis.com/reservations"
+          }
+        ],
+        "linkOnly": false
+      },
+      {
+        "name": "Tock",
+        "signals": [
+          {
+            "kind": "link",
+            "marker": "www.exploretock.com",
+            "source": "https://canlis.com/reservations"
+          }
+        ],
+        "linkOnly": true
+      }
+    ],
+    "listingName": "Canlis",
+    "listingEmails": [],
+    "sources": [
+      {
+        "field": "emails",
+        "source": "https://canlis.com/reservations"
+      }
+    ]
+  },
+  {
+    "listingName": "Example Café",
+    "listingEmails": [],
+    "url": null,
+    "inputRows": [
+      3
+    ],
+    "status": "skipped",
+    "reason": "no_website"
+  },
+  {
+    "listingName": "Example Studio",
+    "listingEmails": [
+      "hello@example.org"
+    ],
+    "url": "https://studio.example.org/",
+    "inputRows": [
+      4
+    ],
+    "status": "failed",
+    "reason": "dns_error"
+  }
+]

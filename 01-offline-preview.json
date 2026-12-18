@@ -1,0 +1,100 @@
+{
+  "name": "Preview exported leads locally | Aiecco",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "6d425dcc-f333-4a3c-aaf1-6d58e2ab7593",
+      "name": "Run manually",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b1818428-ace5-4154-899f-6add32c905ff",
+              "name": "results",
+              "type": "string",
+              "value": "[{\"status\":\"checked\",\"partial\":false,\"inputRows\":[1],\"url\":\"https://wordpress.org/\",\"booking\":\"\",\"bookingEvidence\":[],\"bookingLinks\":[],\"bookingCandidates\":[],\"technologies\":[\"WordPress\",\"Google Tag Manager\"],\"businessNames\":[\"WordPress.org\",\"WordPress\"],\"phones\":[],\"emails\":[],\"linkOnly\":\"\",\"review\":\"Verify business identity\",\"evidence\":[{\"name\":\"WordPress\",\"signals\":[{\"kind\":\"generator\",\"marker\":\"WordPress\",\"source\":\"https://wordpress.org/\"},{\"kind\":\"resource\",\"marker\":\"wp-content or wp-includes\",\"source\":\"https://wordpress.org/\"}],\"linkOnly\":false},{\"name\":\"Google Tag Manager\",\"signals\":[{\"kind\":\"fallback\",\"marker\":\"googletagmanager.com GTM id\",\"source\":\"https://wordpress.org/\"},{\"kind\":\"inline\",\"marker\":\"container startup and script loader\",\"source\":\"https://wordpress.org/\"}],\"linkOnly\":false}],\"listingName\":\"WordPress.org\",\"listingEmails\":[],\"sources\":[]},{\"status\":\"checked\",\"partial\":false,\"inputRows\":[2],\"url\":\"https://canlis.com/reservations\",\"booking\":\"Tock\",\"bookingEvidence\":[{\"name\":\"Tock\",\"sources\":[\"website\"]}],\"bookingLinks\":[\"https://www.exploretock.com/canlis/\"],\"bookingCandidates\":[\"Tock\"],\"technologies\":[\"Google Tag Manager\",\"Tock\"],\"businessNames\":[\"Canlis\"],\"phones\":[\"+12065550142\"],\"emails\":[\"reservations@example.org\"],\"linkOnly\":\"Tock\",\"review\":\"Booking link only\",\"evidence\":[{\"name\":\"Google Tag Manager\",\"signals\":[{\"kind\":\"resource\",\"marker\":\"googletagmanager.com GTM id\",\"source\":\"https://canlis.com/reservations\"}],\"linkOnly\":false},{\"name\":\"Tock\",\"signals\":[{\"kind\":\"link\",\"marker\":\"www.exploretock.com\",\"source\":\"https://canlis.com/reservations\"}],\"linkOnly\":true}],\"listingName\":\"Canlis\",\"listingEmails\":[],\"sources\":[{\"field\":\"emails\",\"source\":\"https://canlis.com/reservations\"}]},{\"listingName\":\"Example Café\",\"listingEmails\":[],\"url\":null,\"inputRows\":[3],\"status\":\"skipped\",\"reason\":\"no_website\"},{\"listingName\":\"Example Studio\",\"listingEmails\":[\"hello@example.org\"],\"url\":\"https://studio.example.org/\",\"inputRows\":[4],\"status\":\"failed\",\"reason\":\"dns_error\"}]"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "1260b30c-5c7f-4b96-be2d-22c78005ade1",
+      "name": "Inputs",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        245,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "function convert(rows){\n  if (!Array.isArray(rows) || !rows.length) throw Error('Choose a nonempty JSON array from the enrichment Actor’s full dataset export.');\n  const list=a=>Array.isArray(a)?a.filter(v=>typeof v==='string' && v.trim()).map(v=>v.trim()):[];\n  const join=a=>[...new Set(list(a))].join(' | ');\n  const plain=v=>typeof v==='string'?v:'';\n  const safe=v=>{\n    const s=String(v??'').replace(/[\\u0000-\\u001f\\u007f]/g,' ').trim();\n    return (/^[\\s\\uFEFF]*[=+\\-@＝＋－＠]/.test(s)?\"'\":\"\")+s.slice(0,32000);\n  };\n  return rows.map((r,i)=>{\n    if(!['checked','skipped','failed','invalid'].includes(r?.status) || (!('listingName' in r)&&!('inputRows' in r)&&!('technologies' in r)) || (r.status==='checked' && !Array.isArray(r.emails)))\n      throw Error('Row '+(i+1)+' needs the full enrichment output. For raw Maps listings, choose Prepare input.');\n    const checked=r.status==='checked', mails=checked?list(r.emails):[], imported=list(r.listingEmails);\n    const sites=checked?plain(r.booking):'';\n    const bookings=Array.isArray(r.bookingEvidence)?r.bookingEvidence:[];\n    const fromMaps=bookings.filter(b=>list(b?.sources).includes('listing')).map(b=>b.name);\n    const newProviders=checked?bookings.filter(b=>list(b?.sources).includes('website')&&!list(b?.sources).includes('listing')).map(b=>b.name):[];\n    const maps=!!(r.placeId||r.listingName||Array.isArray(r.listingEmails));\n    const extra=mails.filter(m=>!imported.some(t=>t.toLowerCase()===m.toLowerCase()));\n    const sources=Array.isArray(r.sources)?r.sources:[], tech=Array.isArray(r.evidence)?r.evidence:[];\n    const incomplete=r.partial||r.render?.status==='failed'||r.sparseHtml===true;\n    const state=checked && r.partial?'partial':r.status;\n    const record={\n      Business:plain(r.listingName)||list(r.businessNames)[0]||plain(r.title)||plain(r.url)||'Row '+(i+1),\n      Status:state,Website:plain(r.url),City:plain(r.listingCity),\n      'Review first':!checked?(plain(r.reason)||state):incomplete?'Check coverage':r.phoneMatch===false?'Check branch':maps&&extra.length?'Check additional email':sites?'Check booking link':'Review site',\n      'Website emails':join(mails),'Listing emails':join(imported),'Additional emails':maps?join(extra):'',\n      'Email source':checked?join(sources.filter(s=>s?.field==='emails').map(s=>s.source)): '',\n      'Website booking':sites,'Listing booking':join(fromMaps),'Additional booking':maps?join(newProviders):'',\n      'Booking links':checked?join(r.bookingLinks):'',\n      'Booking source':checked?join(tech.filter(t=>list(r.bookingCandidates).includes(t?.name)).flatMap(t=>(Array.isArray(t.signals)?t.signals:[]).map(p=>p?.source))):'',\n      'Website phones':checked?join(r.phones):'','Listing phone':plain(r.listingPhone),\n      'Technologies':checked?join(r.technologies):'','Link only':checked?plain(r.linkOnly):'',\n      'Notes':join([plain(r.review),plain(r.reason)]),'Place ID':plain(r.placeId),'Input rows':Array.isArray(r.inputRows)?r.inputRows.join(', '):String(i+1)\n    };\n    return Object.fromEntries(Object.entries(record).map(([k,v])=>[k,safe(v)]));\n  });\n}\nconst rows=JSON.parse($input.first().json.results);\nreturn convert(rows).map(json=>({json}));"
+      },
+      "id": "2694830c-ffe9-4881-beff-1b9063c244ef",
+      "name": "Create review rows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        490,
+        260
+      ]
+    },
+    {
+      "id": "7d987d2b-873d-452c-91ed-baf8b723866f",
+      "name": "Instructions",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -50,
+        -40
+      ],
+      "parameters": {
+        "content": "## 01   /   Offline preview\nRun the four samples, then open **Create review rows**. To use your data, replace the **results** text in Inputs with a full enrichment JSON array. No API nodes.\n\n[Actor and pricing](https://apify.com/aiecco/website-technology-detector/pricing)",
+        "height": 245,
+        "width": 720,
+        "color": 5
+      }
+    }
+  ],
+  "connections": {
+    "Run manually": {
+      "main": [
+        [
+          {
+            "node": "Inputs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Inputs": {
+      "main": [
+        [
+          {
+            "node": "Create review rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "tags": []
+}

@@ -1,0 +1,5 @@
+"Business","Status","Website","City","Review first","Website emails","Listing emails","Additional emails","Email source","Website booking","Listing booking","Additional booking","Booking links","Booking source","Website phones","Listing phone","Technologies","Link only","Notes","Place ID","Input rows"
+"WordPress.org","checked","https://wordpress.org/","","Review site","","","","","","","","","","","","WordPress | Google Tag Manager","","Verify business identity","","1"
+"Canlis","checked","https://canlis.com/reservations","","Check additional email","reservations@example.org","","reservations@example.org","https://canlis.com/reservations","Tock","","Tock","https://www.exploretock.com/canlis/","https://canlis.com/reservations","'+12065550142","","Google Tag Manager | Tock","Tock","Booking link only","","2"
+"Example Café","skipped","","","no_website","","","","","","","","","","","","","","no_website","","3"
+"Example Studio","failed","https://studio.example.org/","","dns_error","","hello@example.org","","","","","","","","","","","","dns_error","","4"
